@@ -10,6 +10,7 @@ file( GLOB IMGUI_FILES imgui/src/*.cpp )
 file(GLOB OBJ_FILES "${CMAKE_SOURCE_DIR}/*.obj")
 file(COPY ${CMAKE_SOURCE_DIR}/shaders DESTINATION ${CMAKE_BINARY_DIR})
 file(COPY ${CMAKE_SOURCE_DIR}/objs DESTINATION ${CMAKE_BINARY_DIR})
+file(COPY ${CMAKE_SOURCE_DIR}/textures DESTINATION ${CMAKE_BINARY_DIR})
 
 # Indica qué archivos hay que compilar para generar el ejecutable
 add_executable( ${PROJECT_NAME} ${MY_FILES}
@@ -28,7 +29,9 @@ add_executable( ${PROJECT_NAME} ${MY_FILES}
         Material.cpp
         Material.h
         Luz.cpp
-        Luz.h)
+        Luz.h
+        lodepng.cpp
+        lodepng.h)
 
 # Indica directorios (adicionales a los por defecto) para buscar includes
 target_include_directories( ${PROJECT_NAME} PUBLIC GLAD/include
