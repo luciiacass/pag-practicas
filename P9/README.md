@@ -495,3 +495,184 @@ CAMBIOS REALIZADOS:
 **DIAGRAMA DE CLASES UML**
 
 ![Diagrama de clases UML - Practica 8](UML_P8.png)
+
+# pag-p9
+CAMBIOS REALIZADOS:
+1. Creación de la clase Textura, con la biblioteca LodePNG para cargar imágenes PNG
+2. Modificación en la clase Modelo, para obtener las coordeandas de textura
+3. A cada material se añade un objeto de textura
+4. Modificación en los shaders para añadir una subrutina que permite elegir entre el color del material y el de la textura
+5. Cambios en Renderer para la gestión de dos subrutinas 
+6. Cambios en la interfaz para añadir un nuevo modo de visualizacion de cada modelo (visualizacion de texturas)
+
+CONSIDERACIONES:
+- Si un modelo no dispone de coordenadas UV o no tiene una textura asignada, se representa utilizando las propiedades de su material.
+- Se impide la copia de objetos de tipo Texture para evitar que varios objetos gestionen el mismo identificador de OpenGL.
+- Al eliminar un modelo, también se destruye su material y se liberan los recursos correspondientes a su textura.
+
+
+
+## DIAGRAMA DE CLASES UML
+
+```mermaid
+classDiagram
+
+    class Renderer {
+        -Renderer* instancia
+        -Shader shader
+        -Camera camera
+        -vector~Modelo*~ modelos
+        -vector~Luz~ luces
+        -Visualizacion modo_visualizacion
+        -string metodoActual
+        +getInstancia()
+        +refresh()
+        +loadOBJ()
+        +loadShaderProgram()
+        +loadTexture()
+        +setVisualizacion()
+        +eliminaModelo()
+        +finalizaModelos()
+        -selecSubrutina()
+        -aplicarLuz()
+        -dibujarModelos()
+    }
+
+    class GUI {
+        -GUI* instancia
+        -int modeloSeleccionado
+        -int modo_visualizacion
+        -string rutaTextura
+        -string texturaSeleccionada
+        -bool cargarTextura
+        +getInstancia()
+        +init()
+        +draw()
+        +render()
+        +addMessage()
+        +hasLoadTexturePressed()
+        +getTexturePath()
+        -modelsWindow()
+        -materialWindow()
+        -visualizacionWindow()
+        -lucesWindow()
+        -texturasWindow()
+    }
+
+    class Shader {
+        -GLuint idVS
+        -GLuint idFS
+        -GLuint idSP
+        +create()
+        +getId()
+        -readFile()
+    }
+
+    class Camera {
+        -vec3 pos
+        -vec3 la
+        -vec3 u
+        -vec3 v
+        -vec3 n
+        -float fovX
+        -float zNear
+        -float zFar
+        +getViewMatrix()
+        +getProjectionMatrix()
+        +pan()
+        +tilt()
+        +dolly()
+        +crane()
+        +orbit()
+        +zoom()
+    }
+
+    class Modelo {
+        -GLuint idVAO
+        -GLuint idVBO
+        -GLuint idIBO
+        -int indexCount
+        -bool tieneTexturaUV
+        -mat4 matModelo
+        -Material material
+        +create()
+        +loadobj()
+        +draw()
+        +getMaterial()
+        +hasTextureCoords()
+        +getMatriz()
+        +setMatriz()
+    }
+
+    class Material {
+        -float ambiente
+        -float difuso
+        -float especular
+        -float exp
+        -Texture textura
+        +getAmbiente()
+        +getDifuso()
+        +getEspecular()
+        +getExponent()
+        +loadTexture()
+        +hasTexture()
+        +getTexture()
+    }
+
+    class Luz {
+        -tipoLuz tipo_luz
+        -vec3 Ia
+        -vec3 Id
+        -vec3 Is
+        -vec3 posicion
+        -vec3 direccion
+        -float gamma
+        -float s
+        -bool active
+        +getTipo()
+        +setTipo()
+        +getActiva()
+        +setActiva()
+    }
+
+    class Texture {
+        -GLuint textureID
+        -int width
+        -int height
+        +Texture()
+        +load()
+        +activate()
+        +getId()
+    }
+
+    class Visualizacion {
+        <<enumeration>>
+        solido
+        alambre
+        textura
+    }
+
+    class tipoLuz {
+        <<enumeration>>
+        ambiente
+        puntual
+        direccional
+        foco
+    }
+
+    Renderer "1" *-- "1" Shader
+    Renderer "1" *-- "1" Camera
+    Renderer "1" *-- "0..*" Modelo
+    Renderer "1" *-- "0..*" Luz
+
+    Modelo "1" *-- "1" Material
+    Material "1" *-- "1" Texture
+
+    GUI ..> Renderer
+    Renderer ..> GUI
+    GUI "1" *-- "1" Luz : luzEditada
+
+    Renderer --> Visualizacion
+    Luz --> tipoLuz
+```
+
