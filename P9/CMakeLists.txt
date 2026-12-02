@@ -31,7 +31,9 @@ add_executable( ${PROJECT_NAME} ${MY_FILES}
         Luz.cpp
         Luz.h
         lodepng.cpp
-        lodepng.h)
+        lodepng.h
+        Texture.cpp
+        Texture.h)
 
 # Indica directorios (adicionales a los por defecto) para buscar includes
 target_include_directories( ${PROJECT_NAME} PUBLIC GLAD/include
