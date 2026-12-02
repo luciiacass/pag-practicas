@@ -52,20 +52,6 @@ void render ( GLFWwindow* window ) {
                 "Modelo cargado: " + ruta
             );
 
-
-            //PRUEBA TEMPORAL DE TEXTURAS
-
-            int indice =
-                PAG::Renderer::getInstancia().getNumModelos() - 1;
-
-            PAG::Renderer::getInstancia().loadTexture(
-                indice,
-                "textures/dado.png"
-            );
-
-            PAG::GUI::getInstancia().addMessage(
-                "Textura cargada correctamente"
-            );
         }
         catch (const std::exception& e) {
             PAG::GUI::getInstancia().addMessage(e.what());
@@ -149,6 +135,21 @@ void render ( GLFWwindow* window ) {
                 break;
         }
     }
+
+
+    //cargar texturas
+    if (PAG::GUI::getInstancia().hasLoadTexturePressed()) {
+
+        try {
+            int indice = PAG::GUI::getInstancia().getSelectedModel();
+            std::string ruta = PAG::GUI::getInstancia().getTexturePath();
+            PAG::Renderer::getInstancia().loadTexture(indice,ruta);
+            PAG::GUI::getInstancia().addMessage("Textura cargada correctamente: " + ruta);
+        } catch (const std::exception& e) {
+            PAG::GUI::getInstancia().addMessage(e.what());
+        }
+    }
+
 
     //gestion de luces
     if (PAG::GUI::getInstancia().hasAddLuzPressed()) {

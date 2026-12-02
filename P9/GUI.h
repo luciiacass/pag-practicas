@@ -72,6 +72,11 @@ namespace PAG {
 
         Luz luzEditada;
 
+        //texturas
+        std::string rutaTextura;
+        std::string texturaSeleccionada;
+        bool cargarTextura = false;
+
         void messagesWindow ();
         void backgroundWindow ();
         void shaderWindow();
@@ -81,6 +86,7 @@ namespace PAG {
         void materialWindow();
         void visualizacionWindow();
         void lucesWindow();
+        void texturasWindow();
 
     public:
         virtual ~GUI ();
@@ -137,6 +143,9 @@ namespace PAG {
         bool hasLuzChanged();
         int getSelectedLuz();
         Luz& getLuzEditada() ;
+
+        bool hasLoadTexturePressed();
+        std::string getTexturePath();
 
 
     };

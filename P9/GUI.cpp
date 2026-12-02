@@ -77,6 +77,7 @@ namespace PAG {
         materialWindow();
         visualizacionWindow();
         lucesWindow();
+        texturasWindow();
     }
 
     void GUI::render () {
@@ -887,6 +888,103 @@ void GUI::lucesWindow() {
     Luz& GUI::getLuzEditada()  {
 
         return luzEditada;
+    }
+
+
+
+void GUI::texturasWindow() {
+
+    posicionarVentana();
+
+    if (ImGui::Begin("Gestion de texturas")) {
+
+        int numModelos =
+            Renderer::getInstancia().getNumModelos();
+
+        // Comprobar si hay un modelo seleccionado
+        if (modeloSeleccionado < 0 ||
+            modeloSeleccionado >= numModelos) {
+
+            ImGui::Text("Selecciona un modelo");
+
+        } else {
+
+            // Mostrar el modelo seleccionado
+            std::string nombreModelo =
+                Renderer::getInstancia().getNombreModelo(
+                    modeloSeleccionado
+                );
+
+            ImGui::Text(
+                "Modelo: %s", nombreModelo.c_str()
+            );
+
+            ImGui::Separator();
+
+            // Mostrar las texturas PNG disponibles
+            if (ImGui::BeginCombo(
+                "##texturas",
+                texturaSeleccionada.empty()
+                    ? "Seleccionar PNG"
+                    : texturaSeleccionada.c_str()
+            )) {
+
+                std::filesystem::path carpeta = "textures";
+
+                if (std::filesystem::exists(carpeta)) {
+
+                    for (const auto& archivo :
+                         std::filesystem::directory_iterator(carpeta)) {
+
+                        if (!archivo.is_regular_file())
+                            continue;
+
+                        if (archivo.path().extension() != ".png")
+                            continue;
+
+                        std::string nombre =
+                            archivo.path().filename().string();
+
+                        if (ImGui::Selectable(nombre.c_str())) {
+
+                            texturaSeleccionada = nombre;
+                        }
+                    }
+                }
+
+                ImGui::EndCombo();
+            }
+
+            // Cargar la textura seleccionada
+            if (ImGui::Button("Cargar textura") &&
+                !texturaSeleccionada.empty()) {
+
+                rutaTextura =
+                    (std::filesystem::path("textures") /
+                     texturaSeleccionada).string();
+
+                cargarTextura = true;
+            }
+        }
+    }
+
+    siguienteY += ImGui::GetWindowHeight()
+                  + separacionVentanas;
+
+    ImGui::End();
+}
+
+    bool GUI::hasLoadTexturePressed() {
+
+        bool aux = cargarTextura;
+        cargarTextura = false;
+
+        return aux;
+    }
+
+    std::string GUI::getTexturePath() {
+
+        return rutaTextura;
     }
 
 
