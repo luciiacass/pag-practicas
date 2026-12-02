@@ -10,6 +10,7 @@
 #include "Modelo.h"
 #include "Material.h"
 #include "Luz.h"
+#include "Texture.h"
 
 
 #include <string>
@@ -38,6 +39,7 @@ namespace PAG {
         Camera camera;
         std::vector<Modelo*> modelos;
         std::vector<Luz> luces;
+        Texture texture;
 
         Visualizacion modo_visualizacion = Visualizacion::solido;
 
@@ -97,6 +99,8 @@ namespace PAG {
         void eliminaLuz(int indice);
         Luz& getLuz(int indice);
         void cambiarLuz(int indice, const Luz& luz);
+
+        void loadTexture(const std::string& name);
 
 
     };

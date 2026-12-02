@@ -645,6 +645,10 @@ namespace PAG {
         luces[indice] = luz;
     }
 
+    void Renderer::loadTexture(const std::string& name) {
+        texture.load(name);
+    }
+
 
 
 

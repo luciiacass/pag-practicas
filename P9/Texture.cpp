@@ -19,7 +19,7 @@ namespace PAG {
         }
     }
 
-    void Texture::load(std::string& filename) {
+    void Texture::load(const std::string& filename) {
         //leer la imagen
         std::vector<unsigned char> imagen;
         unsigned new_width, new_height;

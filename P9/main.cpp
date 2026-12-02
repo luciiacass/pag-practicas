@@ -5,10 +5,6 @@
 #include <GLFW/glfw3.h>
 #include <stdexcept>
 
-
-
-
-
 #include "Renderer.h"
 #include "GUI.h"
 
@@ -303,6 +299,22 @@ int main()
         window = nullptr;
         glfwTerminate ();
         return -3;
+    }
+
+    try {
+
+        PAG::Renderer::getInstancia().loadTexture(
+            "textures/dado.png"
+        );
+
+        PAG::GUI::getInstancia().addMessage(
+            "Textura cargada correctamente: dado.png"
+        );
+
+    } catch (const std::exception& e) {
+
+        PAG::GUI::getInstancia().addMessage(e.what());
+
     }
 
     // - Registramos los callbacks que responderán a los eventos principales

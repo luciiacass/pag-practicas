@@ -36,6 +36,8 @@ namespace PAG {
 
         Material material;
 
+        bool texturaUV = false;
+
     public:
         Modelo();
         ~Modelo();
@@ -53,6 +55,8 @@ namespace PAG {
         const glm::vec3& getmax();
 
         Material& getMaterial();
+
+        bool hasTextureCoords();
 
 
     };

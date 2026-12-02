@@ -24,7 +24,7 @@ namespace PAG {
         Texture(const Texture&) = delete;
         Texture& operator=(const Texture&) = delete;
 
-        void load(std::string &filename);
+        void load(const std::string &filename);
         void activate(GLuint unidad);
         GLuint getId();
 

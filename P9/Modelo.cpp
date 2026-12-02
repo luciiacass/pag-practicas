@@ -87,12 +87,21 @@ namespace PAG {
         //datos de las mallas (vertices e indices)
         std::vector<GLfloat> vertices;
         std::vector<GLuint> indices;
+        texturaUV = true;
 
         //1 obj tiene varias mallas
         for (int i = 0; i < scene->mNumMeshes; i++) {
-            aiMesh* malla = scene->mMeshes[i]; //malla que estamos recorriendo
-            //numero vertices almacenados para saber en que pos empezamos
-            int offset = vertices.size() / 6; //3 de pos y 3 de normal
+            aiMesh* malla = scene->mMeshes[i];
+
+            //Comprobamos si la malla tiene coordenadas de textura
+            bool tieneUV = malla->HasTextureCoords(0);
+
+            if (!tieneUV) {
+                texturaUV = false;
+            }
+
+            //Numero de vertices almacenados
+            int offset = vertices.size() / 8; //3 pos, 3 normal, 2 UV
             //vertices
             for ( int j = 0; j < malla->mNumVertices; j++) { //todos los vertices de esa malla
 
@@ -114,6 +123,18 @@ namespace PAG {
                 vertices.push_back(normal.x);
                 vertices.push_back(normal.y);
                 vertices.push_back(normal.z);
+
+                //Coordenadas de textura
+                if (tieneUV) {
+                    aiVector3D texCoord = malla->mTextureCoords[0][j];
+
+                    vertices.push_back(texCoord.x);
+                    vertices.push_back(texCoord.y);
+
+                } else {
+                    vertices.push_back(0.0f);
+                    vertices.push_back(0.0f);
+                }
 
 
                 // posicion caja limitadora
@@ -156,18 +177,28 @@ namespace PAG {
             GL_STATIC_DRAW
         );
 
-        glVertexAttribPointer( //POS
+        //POS
+        glVertexAttribPointer(
             0, 3, GL_FLOAT, GL_FALSE,
-            6 * sizeof(GLfloat), nullptr
+            8 * sizeof(GLfloat), nullptr
         );
         glEnableVertexAttribArray(0);
 
-        glVertexAttribPointer( //COLOR
+        //NORMAL
+        glVertexAttribPointer(
             1, 3, GL_FLOAT, GL_FALSE,
-            6 * sizeof(GLfloat),
+            8 * sizeof(GLfloat),
             reinterpret_cast<void*>(3 * sizeof(GLfloat))
         );
         glEnableVertexAttribArray(1);
+
+        //TEXTURA
+        glVertexAttribPointer(
+            2, 2, GL_FLOAT, GL_FALSE,
+            8 * sizeof(GLfloat),
+            reinterpret_cast<void*>(6 * sizeof(GLfloat))
+        );
+        glEnableVertexAttribArray(2);
 
         //IBO - indices de los triangulos
         glGenBuffers(1, &idIBO);
@@ -207,6 +238,10 @@ namespace PAG {
 
     Material& Modelo::getMaterial() {
         return material;
+    }
+
+    bool Modelo::hasTextureCoords() {
+        return texturaUV;
     }
 
 
