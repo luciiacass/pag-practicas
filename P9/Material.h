@@ -5,6 +5,8 @@
 #ifndef P7_MATERIAL_H
 #define P7_MATERIAL_H
 
+#include "Texture.h"
+
 namespace PAG {
     class Material {
     private:
@@ -12,6 +14,8 @@ namespace PAG {
         float difuso[3] = {0.2, 0.2, 0.2}; //iluminacion del material
         float especular[3] = {0.2, 0.2, 0.2}; //iluminacion de los reflejos
         float exp = 32; //concentracion del brillo especular
+
+        Texture textura;
 
     public:
         float* getAmbiente();
@@ -23,6 +27,10 @@ namespace PAG {
         void setDifuso(float* d);
         void setEspecular(float* e);
         void setExponente(float e);
+
+        void loadTexture(const std::string& filename);
+        bool hasTexture();
+        Texture& getTexture();
 
     };
 } // PAG

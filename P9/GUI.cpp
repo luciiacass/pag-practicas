@@ -630,7 +630,8 @@ void GUI::modelsWindow() {
 
             const char* modos[] = {
                 "Solido",
-                "Alambre"
+                "Alambre",
+                "Textura"
             };
 
             if (ImGui::Combo(

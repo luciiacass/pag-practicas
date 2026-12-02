@@ -59,8 +59,8 @@ namespace PAG {
 
         bool materialChanged = false;
 
-        //visualizacion (solido o alambre)
-        int modo_visualizacion = 0; //solido (1: alambre)
+        //visualizacion (solido, alambre o textura)
+        int modo_visualizacion = 0; //solido (1: alambre, 2:textura)
         bool visualizacion_changed = false;
 
         //luces

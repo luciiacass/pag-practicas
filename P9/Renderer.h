@@ -21,7 +21,8 @@ namespace PAG {
 
     enum class Visualizacion {
         solido,
-        alambre
+        alambre,
+        textura
     };
 
     class Renderer {
@@ -39,12 +40,13 @@ namespace PAG {
         Camera camera;
         std::vector<Modelo*> modelos;
         std::vector<Luz> luces;
-        Texture texture;
+
 
         Visualizacion modo_visualizacion = Visualizacion::solido;
+        std::string metodoActual = "material";
 
         //metodos luces
-        void selecSubrutina(const char* nombre);
+        void selecSubrutina(const char* nombre,  const char* origenColor = "colorMaterial");
         void aplicarLuz(Luz& luz, glm::mat4& V);
         void dibujarModelos( glm::mat4& V, glm::mat4& P);
 
@@ -100,7 +102,7 @@ namespace PAG {
         Luz& getLuz(int indice);
         void cambiarLuz(int indice, const Luz& luz);
 
-        void loadTexture(const std::string& name);
+        void loadTexture(int indice, const std::string& name);
 
 
     };

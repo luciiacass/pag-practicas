@@ -51,13 +51,13 @@ namespace PAG {
 
 
         //visualizacion (solido o alambrado)
-        if (modo_visualizacion == Visualizacion::solido) {
+        if (modo_visualizacion == Visualizacion::solido || modo_visualizacion == Visualizacion::textura) {
             glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
             //si no hay luces
             if (luces.empty()) {
 
                 glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-                selecSubrutina("material");
+                metodoActual = "material";
                 dibujarModelos(V, P);
 
                 return;
@@ -89,14 +89,14 @@ namespace PAG {
             // Si todas las luces estan desactivadas
             if (primeraLuz) {
                 glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
-                selecSubrutina("material");
+                metodoActual = "material";
                 dibujarModelos(V, P);
             }
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         }else {
             glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-            selecSubrutina("alambre");
+            metodoActual = "alambre";
             dibujarModelos(V, P);
             glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
@@ -493,20 +493,43 @@ namespace PAG {
 
     }
 
-    void Renderer::selecSubrutina(const char* nombre) {
-        GLuint indice = glGetSubroutineIndex(
-                shader.getId(),
-                GL_FRAGMENT_SHADER,
-                nombre
-            );
+    void Renderer::selecSubrutina(const char* nombre,  const char* origenColor) {
 
-        if (indice == GL_INVALID_INDEX) {
+        GLuint id = shader.getId();
+        //numero de subrutinas
+        GLint tam = 0;
+
+        glGetProgramStageiv(id,GL_FRAGMENT_SHADER,GL_ACTIVE_SUBROUTINE_UNIFORM_LOCATIONS,&tam);
+
+        std::vector<GLuint> indices(tam);
+
+        //pos de cada subrutina
+        GLint posMetodo = glGetSubroutineUniformLocation(id, GL_FRAGMENT_SHADER, "uMetodo");
+        GLint posColor = glGetSubroutineUniformLocation(id, GL_FRAGMENT_SHADER, "uniformEleccionColor");
+
+        if (posMetodo == -1 || posColor == -1) {
             throw std::runtime_error(
-                std::string("No se encuentra la subrutina: ") + nombre
+                "No se encuentra el uniform de la subrutina"
             );
         }
 
-        glUniformSubroutinesuiv(GL_FRAGMENT_SHADER, 1, &indice);
+        //indice de cada subrutina
+        GLuint indiceMetodo = glGetSubroutineIndex(id, GL_FRAGMENT_SHADER, nombre);
+        GLuint indiceColor = glGetSubroutineIndex(id, GL_FRAGMENT_SHADER, origenColor);
+
+        if (indiceMetodo == GL_INVALID_INDEX ||
+            indiceColor == GL_INVALID_INDEX) {
+
+            throw std::runtime_error(
+                "No se encuentra la implementacion de la subrutina"
+            );
+            }
+
+        indices[posMetodo] = indiceMetodo;
+        indices[posColor] = indiceColor;
+
+        //activar las subrutinas
+        glUniformSubroutinesuiv(GL_FRAGMENT_SHADER, tam, indices.data());
     }
 
     void Renderer::aplicarLuz(Luz& luz, glm::mat4& V) {
@@ -516,19 +539,19 @@ namespace PAG {
         switch (luz.getTipo()) {
 
             case tipoLuz::ambiente:
-                selecSubrutina("ambiente");
+                metodoActual = "ambiente";
                 break;
 
             case tipoLuz::puntual:
-                selecSubrutina("puntual");
+                metodoActual = "puntual";
                 break;
 
             case tipoLuz::direccional:
-                selecSubrutina("direccional");
+                metodoActual = "direccional";
                 break;
 
             case tipoLuz::foco:
-                selecSubrutina("foco");
+                metodoActual = "foco";
                 break;
         }
 
@@ -598,6 +621,26 @@ namespace PAG {
                 mat.getExponent()
             );
 
+            //Comprobar si debemos utilizar la textura
+            bool usarTextura = false;
+            if (modo_visualizacion == Visualizacion::textura  &&
+                modelo->hasTextureCoords() &&
+                mat.hasTexture()) {
+                usarTextura = true;
+            }
+
+            if (usarTextura) {
+                mat.getTexture().activate(0);
+                //sampler -> unidad 0
+                glUniform1i(glGetUniformLocation(id, "TexSampler"),0);
+                //seleccionar iluminacion y color de textura
+                selecSubrutina(metodoActual.c_str(),"colorTextura");
+
+            } else {
+                //seleccionar iluminacion y color del material
+                selecSubrutina(metodoActual.c_str(),"colorMaterial");
+            }
+
             modelo->draw();
         }
     }
@@ -645,8 +688,21 @@ namespace PAG {
         luces[indice] = luz;
     }
 
-    void Renderer::loadTexture(const std::string& name) {
-        texture.load(name);
+    void Renderer::loadTexture(int indice,const std::string& name) {
+        if (indice < 0 || indice >= modelos.size()) {
+            throw std::runtime_error(
+                "Indice de modelo no valido"
+            );
+        }
+
+        //comprobar que tiene coordenadas UV
+        if (!modelos[indice]->hasTextureCoords()) {
+            throw std::runtime_error(
+                "El modelo no tiene coordenadas de textura"
+            );
+        }
+
+        modelos[indice]->getMaterial().loadTexture(name);
     }
 
 

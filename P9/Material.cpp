@@ -46,4 +46,16 @@ namespace PAG {
         exp = std::clamp(valor, 1.0f, 256.0f);
     }
 
+    void Material::loadTexture(const std::string& filename) {
+        textura.load(filename);
+    }
+
+    bool Material::hasTexture() {
+        return textura.getId() != 0;
+    }
+
+    Texture& Material::getTexture() {
+        return textura;
+    }
+
 } // PAG

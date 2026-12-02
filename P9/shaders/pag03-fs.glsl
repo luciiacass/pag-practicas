@@ -2,6 +2,7 @@
 in vec3 colorGradiente;
 in vec3 posicionVision;
 in vec3 normalVision;
+in vec2 texCoord;
 
 out vec4 colorFragmento;
 
@@ -9,6 +10,7 @@ uniform vec3 materialAmbiente;
 uniform vec3 materialDifuso;
 uniform vec3 materialEspecular;
 uniform float exponente;
+uniform sampler2D TexSampler;
 
 //propiedades luz y foco
 uniform vec3 Ia;
@@ -21,6 +23,21 @@ uniform vec3 direccionLuz;
 uniform float gamma;
 uniform float s;
 
+subroutine vec4 elegirColor(vec3 colorBase);
+subroutine uniform elegirColor uniformEleccionColor;
+
+//color del material
+subroutine (elegirColor)
+vec4 colorMaterial(vec3 colorBase) {
+    return vec4(colorBase, 1.0);
+}
+
+//color de la textura
+subroutine (elegirColor)
+vec4 colorTextura(vec3 colorBase) {
+    return texture(TexSampler, texCoord);
+}
+
 //reflexion difusa y especular
 vec3 calcularReflexion(vec3 L){
     vec3 N = normalize(normalVision);
@@ -28,7 +45,8 @@ vec3 calcularReflexion(vec3 L){
 
     //difuso
     float difuso = max(dot(N, L), 0.0);
-    vec3 Cd = Id * materialDifuso * difuso;
+    vec3 colorDifuso = uniformEleccionColor(materialDifuso).rgb;
+    vec3 Cd = Id * colorDifuso * difuso;
 
     //especular
     vec3 Cs = vec3(0.0);
@@ -52,6 +70,7 @@ vec3 calcularReflexion(vec3 L){
 subroutine vec4 fCalcularColor();
 subroutine uniform fCalcularColor uMetodo;
 
+
 //alambre
 subroutine (fCalcularColor)
 vec4 alambre()
@@ -63,13 +82,15 @@ vec4 alambre()
 subroutine (fCalcularColor)
 vec4 material()
 {
-    return vec4(materialDifuso, 1.0);
+    return vec4(uniformEleccionColor(materialDifuso).rgb,1.0);
 }
+
 
 //luz ambiente Ca = Ia * Ka
 subroutine (fCalcularColor)
 vec4 ambiente(){
-    vec3 color = Ia * materialAmbiente;
+    vec3 colorAmbiente = uniformEleccionColor(materialAmbiente).rgb;
+    vec3 color = Ia * colorAmbiente;
     return vec4(color, 1.0);
 }
 
@@ -111,6 +132,7 @@ vec4 foco() {
     // si esta fuera del cono no recibe luz
     return vec4(0.0, 0.0, 0.0, 1.0);
 }
+
 
 void main ()
 {

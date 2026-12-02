@@ -51,6 +51,21 @@ void render ( GLFWwindow* window ) {
             PAG::GUI::getInstancia().addMessage(
                 "Modelo cargado: " + ruta
             );
+
+
+            //PRUEBA TEMPORAL DE TEXTURAS
+
+            int indice =
+                PAG::Renderer::getInstancia().getNumModelos() - 1;
+
+            PAG::Renderer::getInstancia().loadTexture(
+                indice,
+                "textures/dado.png"
+            );
+
+            PAG::GUI::getInstancia().addMessage(
+                "Textura cargada correctamente"
+            );
         }
         catch (const std::exception& e) {
             PAG::GUI::getInstancia().addMessage(e.what());
@@ -113,14 +128,25 @@ void render ( GLFWwindow* window ) {
 
         int modo = PAG::GUI::getInstancia().getModoVisualizacion();
 
-        if (modo == 0) {
-            PAG::Renderer::getInstancia().setVisualizacion(
-                PAG::Visualizacion::solido
-            );
-        } else {
-            PAG::Renderer::getInstancia().setVisualizacion(
-                PAG::Visualizacion::alambre
-            );
+        switch (modo) {
+
+            case 0:
+                PAG::Renderer::getInstancia().setVisualizacion(
+                    PAG::Visualizacion::solido
+                );
+                break;
+
+            case 1:
+                PAG::Renderer::getInstancia().setVisualizacion(
+                    PAG::Visualizacion::alambre
+                );
+                break;
+
+            case 2:
+                PAG::Renderer::getInstancia().setVisualizacion(
+                    PAG::Visualizacion::textura
+                );
+                break;
         }
     }
 
@@ -301,21 +327,6 @@ int main()
         return -3;
     }
 
-    try {
-
-        PAG::Renderer::getInstancia().loadTexture(
-            "textures/dado.png"
-        );
-
-        PAG::GUI::getInstancia().addMessage(
-            "Textura cargada correctamente: dado.png"
-        );
-
-    } catch (const std::exception& e) {
-
-        PAG::GUI::getInstancia().addMessage(e.what());
-
-    }
 
     // - Registramos los callbacks que responderán a los eventos principales
     glfwSetWindowRefreshCallback ( window, window_refresh_callback );
